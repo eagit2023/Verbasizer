@@ -158,3 +158,27 @@ def test_selftest_pasa(capsys):
     reporte = json.loads(capsys.readouterr().out)
     assert reporte["ok"] is True
     assert len(reporte["sample"]) == 2
+    assert reporte["gui"] in {"edgechromium", "mshtml", "wkwebview", "omitido"}
+
+
+def test_selftest_falla_si_la_parte_grafica_no_carga(capsys, monkeypatch):
+    """Lo que pasó en Windows: el motor andaba pero .NET no cargaba."""
+    pytest.importorskip("spacy")
+    from verbasizer.tagging import TaggerUnavailable, load_model
+
+    try:
+        load_model("es")
+        load_model("en")
+    except TaggerUnavailable:
+        pytest.skip("faltan modelos")
+
+    def roto():
+        raise RuntimeError("Failed to resolve Python.Runtime.Loader.Initialize")
+
+    monkeypatch.setattr(desktop, "gui_backend", roto)
+    assert desktop.selftest() == 1
+    reporte = json.loads(capsys.readouterr().out)
+    assert reporte["ok"] is False
+    assert "Python.Runtime" in reporte["error"]
+    # el diagnóstico del motor se conserva
+    assert len(reporte["sample"]) == 2

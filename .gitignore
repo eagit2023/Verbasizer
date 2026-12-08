@@ -40,3 +40,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Binarios descargados de los Releases
+Verbasizer-*.zip

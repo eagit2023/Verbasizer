@@ -85,6 +85,15 @@ Lo que no se pudo verificar fuera de una máquina real:
   límite de 2 MB serían ~28 MB por esa vía. No medido en una ventana real.
 - **WebView2 en Windows.** pywebview usa el runtime instalado en el sistema. Que
   venga con Windows 11 actualizado es conocimiento general, no verificado acá.
+- **Mark of the Web en Windows (resuelto en 0.1.1).** La 0.1.0 no abría en una
+  máquina real: Windows marca como descargado de internet todo lo que se
+  descomprime de un zip bajado con el navegador, y .NET Framework se niega a
+  cargar esas DLL ("Failed to resolve Python.Runtime.Loader.Initialize"). La
+  compilación automática no lo vio porque en GitHub los archivos no tienen la
+  marca, y porque el autotest no cargaba la parte gráfica. Arreglo:
+  `Verbasizer.exe.config` con `loadFromRemoteSources`, junto al `.exe`. Para que
+  no vuelva a pasar, el autotest ahora carga la parte gráfica de pywebview, y en
+  Windows corre con todos los archivos marcados como descargados.
 - **Windows 11 en ARM.** Se compila x64. GitHub ofrece runners Windows arm64 si
   hiciera falta un build nativo.
 - **Sin firma de código.** macOS y Windows advierten la primera vez. Firmar cuesta

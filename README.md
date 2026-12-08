@@ -213,6 +213,12 @@ Windows necesita el runtime **WebView2**, que la aplicación usa para dibujar la
 ventana. Viene con Windows 11 actualizado; si faltara, Microsoft lo distribuye como
 "WebView2 Runtime".
 
+Si con la versión 0.1.0 aparece el error *"Failed to resolve
+Python.Runtime.Loader.Initialize"*, es porque Windows marcó los archivos como
+descargados de internet y .NET se negó a cargarlos. Desde la 0.1.1 lo resuelve el
+`Verbasizer.exe.config` que viaja junto al `.exe`. Con la 0.1.0, en PowerShell,
+dentro de la carpeta descomprimida: `Get-ChildItem -Recurse | Unblock-File`.
+
 ### Verificar una instalación
 
 ```bash

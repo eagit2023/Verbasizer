@@ -1,6 +1,6 @@
 [project]
 name = "verbasizer"
-version = "0.1.0"
+version = "0.1.1"
 description = "Herramienta de cut-up: reconstrucción del Verbasizer de Bowie y de los métodos de Burroughs y Gysin"
 readme = "README.md"
 requires-python = ">=3.11"

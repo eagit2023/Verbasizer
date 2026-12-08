@@ -201,11 +201,30 @@ class Bridge:
 # ---------------------------------------------------------------------------
 
 
+def gui_backend() -> str:
+    """Carga la parte gráfica de pywebview para este sistema, sin abrir ventana.
+
+    En Windows es lo que carga .NET a través de pythonnet: justo lo que falla si
+    las DLL vienen marcadas como descargadas de internet y falta el
+    Verbasizer.exe.config. Devuelve el motor de dibujo que usaría la ventana:
+    'edgechromium' (WebView2) en Windows, 'wkwebview' en macOS.
+    """
+    if sys.platform == "win32":
+        from webview.platforms import winforms
+
+        return winforms.renderer
+    if sys.platform == "darwin":
+        from webview.platforms import cocoa
+
+        return cocoa.renderer
+    return "omitido"
+
+
 def selftest(report_path: str | None = None) -> int:
     """Recorre el circuito completo sin abrir ventana.
 
-    Sirve para verificar que un binario empaquetado trae el motor, spaCy y los
-    modelos, y que todo responde. Lo usa la compilación automática después de
+    Sirve para verificar que un binario empaquetado trae el motor, spaCy, los
+    modelos y la parte gráfica de pywebview, y que todo responde. Lo usa la compilación automática después de
     cada build, en cada plataforma.
 
     En Windows una aplicación de ventana no tiene salida estándar
@@ -233,6 +252,9 @@ def selftest(report_path: str | None = None) -> int:
         columns = service.distribute(tokens, mode="by_pos", categories=["NOUN", "VERB", "ADJ"])
         lines = service.generate_lines(columns["columns"], lines=2, words_per_line=3, seed=1)
         report["sample"] = [line["text"] for line in lines["lines"]]
+
+        # Último, para que un problema acá no tape el diagnóstico del motor.
+        report["gui"] = gui_backend()
         report["ok"] = True
     except Exception as exc:  # noqa: BLE001 — queremos el reporte, no el traceback
         report["ok"] = False

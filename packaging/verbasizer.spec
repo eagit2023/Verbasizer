@@ -91,6 +91,17 @@ coll = COLLECT(  # noqa: F821
     name="Verbasizer",
 )
 
+if IS_WIN:
+    # .NET busca su configuración junto al ejecutable, con el mismo nombre más
+    # ".config". Sin ella, la ventana no abre cuando la carpeta viene de un zip
+    # bajado con el navegador (ver el comentario dentro del archivo).
+    import shutil
+
+    shutil.copy2(
+        ROOT / "packaging" / "Verbasizer.exe.config",
+        Path(DISTPATH) / "Verbasizer" / "Verbasizer.exe.config",  # noqa: F821
+    )
+
 if IS_MAC:
     app = BUNDLE(  # noqa: F821
         coll,
@@ -99,7 +110,7 @@ if IS_MAC:
         info_plist={
             "CFBundleName": "Verbasizer",
             "CFBundleDisplayName": "Verbasizer",
-            "CFBundleShortVersionString": "0.1.0",
+            "CFBundleShortVersionString": "0.1.1",
             "NSHighResolutionCapable": True,
         },
     )

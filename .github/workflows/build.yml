@@ -4,7 +4,9 @@
 # desde la pestaña Actions. Cada plataforma:
 #   1. corre los tests,
 #   2. compila con PyInstaller,
-#   3. ejecuta el autotest DENTRO del binario compilado (motor + spaCy + modelos),
+#   3. ejecuta el autotest DENTRO del binario compilado (motor, spaCy, modelos y
+#      la parte gráfica); en Windows, con los archivos marcados como descargados
+#      de internet, como le llegan a un usuario,
 #   4. lo comprime y lo deja como artefacto.
 # Con un tag, además lo adjunta a un Release en borrador para revisarlo antes de
 # publicarlo.
@@ -67,8 +69,29 @@ jobs:
           dist/Verbasizer.app/Contents/MacOS/Verbasizer --selftest --report report.json
           cat report.json
 
+      # Reproduce lo que pasa en la máquina de un usuario: Windows marca como
+      # "descargado de internet" (Mark of the Web, ZoneId=3) todo lo que se
+      # descomprime de un zip bajado con el navegador, y .NET se niega a cargar
+      # esas DLL salvo que Verbasizer.exe.config lo permita. Se marca todo menos
+      # el .exe, para que lanzarlo no abra el aviso de seguridad y cuelgue el job.
+      - name: Simular descarga con el navegador (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist\Verbasizer\Verbasizer.exe.config")) {
+            Write-Error "Falta Verbasizer.exe.config junto al .exe"; exit 1
+          }
+          $marca = "[ZoneTransfer]`r`nZoneId=3"
+          $n = 0
+          Get-ChildItem -Path "dist\Verbasizer" -Recurse -File |
+            Where-Object { $_.Name -ne "Verbasizer.exe" } |
+            ForEach-Object { Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value $marca; $n++ }
+          Write-Output "Marcados como descargados: $n archivos"
+          Get-Content -LiteralPath "dist\Verbasizer\_internal\pythonnet\runtime\Python.Runtime.dll" -Stream Zone.Identifier
+
       - name: Autotest del binario (Windows)
         if: runner.os == 'Windows'
+        timeout-minutes: 10
         shell: pwsh
         run: |
           # Es una aplicación de ventana: hay que esperarla explícitamente, y no
